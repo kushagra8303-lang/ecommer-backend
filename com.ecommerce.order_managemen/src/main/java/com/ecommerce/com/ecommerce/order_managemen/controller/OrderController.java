@@ -1,18 +1,17 @@
 package com.ecommerce.com.ecommerce.order_managemen.controller;
 
 import com.ecommerce.com.ecommerce.order_managemen.dto.OrderResponse;
-import com.ecommerce.com.ecommerce.order_managemen.model.Order;
+import com.ecommerce.com.ecommerce.order_managemen.dto.PageResponse;
 import com.ecommerce.com.ecommerce.order_managemen.model.OrderStatus;
 import com.ecommerce.com.ecommerce.order_managemen.service.OrderService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -24,9 +23,13 @@ public class OrderController {
     }
 
     @GetMapping
-    public List<OrderResponse> find(
+    public PageResponse<OrderResponse> find(
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) String status) {
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page index must not be negative");
+        }
         OrderStatus parsedStatus = null;
         if (status != null && !status.isBlank()) {
             try {
@@ -35,8 +38,7 @@ public class OrderController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid order status", exception);
             }
         }
-        return orderService.find(search, parsedStatus).stream()
-                .map(OrderResponse::from)
-                .collect(Collectors.toList());
+        var pageable = PageRequest.of(page, 10, Sort.by(Sort.Direction.ASC, "customerName"));
+        return PageResponse.from(orderService.find(search, parsedStatus, pageable).map(OrderResponse::from));
     }
 }

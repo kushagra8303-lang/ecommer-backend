@@ -3,11 +3,12 @@ package com.ecommerce.com.ecommerce.order_managemen.service;
 import com.ecommerce.com.ecommerce.order_managemen.dto.ProductRequest;
 import com.ecommerce.com.ecommerce.order_managemen.model.Product;
 import com.ecommerce.com.ecommerce.order_managemen.repository.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -18,8 +19,8 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    public List<Product> findAll() {
-        return productRepository.findAllByOrderByNameAsc();
+    public Page<Product> findAll(Pageable pageable) {
+        return productRepository.findAll(pageable);
     }
 
     public Product findById(UUID id) {

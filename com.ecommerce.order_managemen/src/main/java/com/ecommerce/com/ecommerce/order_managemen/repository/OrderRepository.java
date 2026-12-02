@@ -3,17 +3,16 @@ package com.ecommerce.com.ecommerce.order_managemen.repository;
 import com.ecommerce.com.ecommerce.order_managemen.model.Order;
 import com.ecommerce.com.ecommerce.order_managemen.model.OrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface OrderRepository extends JpaRepository<Order, UUID> {
-    List<Order> findAllByOrderByCustomerNameAsc();
+    Page<Order> findByStatus(OrderStatus status, Pageable pageable);
 
-    List<Order> findByStatusOrderByCustomerNameAsc(OrderStatus status);
+    Page<Order> findByCustomerNameContainingIgnoreCase(String search, Pageable pageable);
 
-    List<Order> findByCustomerNameContainingIgnoreCaseOrderByCustomerNameAsc(String search);
-
-    List<Order> findByCustomerNameContainingIgnoreCaseAndStatusOrderByCustomerNameAsc(
-            String search, OrderStatus status);
+    Page<Order> findByCustomerNameContainingIgnoreCaseAndStatus(
+            String search, OrderStatus status, Pageable pageable);
 }

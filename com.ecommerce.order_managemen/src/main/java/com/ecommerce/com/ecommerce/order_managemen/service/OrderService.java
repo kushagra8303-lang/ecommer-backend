@@ -3,9 +3,9 @@ package com.ecommerce.com.ecommerce.order_managemen.service;
 import com.ecommerce.com.ecommerce.order_managemen.model.Order;
 import com.ecommerce.com.ecommerce.order_managemen.model.OrderStatus;
 import com.ecommerce.com.ecommerce.order_managemen.repository.OrderRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class OrderService {
@@ -15,18 +15,18 @@ public class OrderService {
         this.orderRepository = orderRepository;
     }
 
-    public List<Order> find(String search, OrderStatus status) {
+    public Page<Order> find(String search, OrderStatus status, Pageable pageable) {
         boolean hasSearch = search != null && !search.isBlank();
         if (hasSearch && status != null) {
-            return orderRepository.findByCustomerNameContainingIgnoreCaseAndStatusOrderByCustomerNameAsc(
-                    search.trim(), status);
+            return orderRepository.findByCustomerNameContainingIgnoreCaseAndStatus(
+                    search.trim(), status, pageable);
         }
         if (hasSearch) {
-            return orderRepository.findByCustomerNameContainingIgnoreCaseOrderByCustomerNameAsc(search.trim());
+            return orderRepository.findByCustomerNameContainingIgnoreCase(search.trim(), pageable);
         }
         if (status != null) {
-            return orderRepository.findByStatusOrderByCustomerNameAsc(status);
+            return orderRepository.findByStatus(status, pageable);
         }
-        return orderRepository.findAllByOrderByCustomerNameAsc();
+        return orderRepository.findAll(pageable);
     }
 }
